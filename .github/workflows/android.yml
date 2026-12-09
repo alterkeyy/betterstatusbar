@@ -29,7 +29,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" || ! -x "$sdk/build-tools/36.0.0/apksigner" ]]; then
+            manager="$(command -v sdkmanager || true)"
+            manager="${manager:-$sdk/cmdline-tools/latest/bin/sdkmanager}"
+            test -x "$manager"
+            "$manager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0' </dev/null
+          fi
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
       - name: Check maintenance regression contracts
         run: python3 app/src/test/python/test_maintenance_contract.py
       - name: Check Android project
@@ -62,7 +72,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" || ! -x "$sdk/build-tools/36.0.0/apksigner" ]]; then
+            manager="$(command -v sdkmanager || true)"
+            manager="${manager:-$sdk/cmdline-tools/latest/bin/sdkmanager}"
+            test -x "$manager"
+            "$manager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;36.0.0' </dev/null
+          fi
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk" "$sdk" >> "$GITHUB_ENV"
       - name: Build with the configured signing key
         shell: bash
         env:
