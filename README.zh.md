@@ -24,7 +24,7 @@
 
 ## 安装方法
 
-1. 从 [Releases](https://github.com/parallelcc/MiCTS/releases) 页面安装 APK。
+1. 从 [Releases](https://github.com/alterkeyy/betterstatusbar/releases) 页面安装 APK。
 2. 打开 LSPosed → 模块 → 启用 **betterstatusbar**。
 3. 确保作用域包含 **系统界面 (System UI)**。
 4. 重启设备。
@@ -80,24 +80,13 @@ adb shell pm grant dev.module.betterstatusbar android.permission.WRITE_SECURE_SE
 
 API 102 迁移后的版本仍需在支持 API 102 的框架上完成实机验证。
 
-## CI/CD 设置 (进行中)
+## 构建检查与自动发布
 
-本项目使用 GitHub Actions 自动构建、签名并发布特定架构的 APK。
+普通推送到 `main` 或提交 PR 只执行构建、Lint 和单测，不会发布。仅当推送 `v2.1.N` 标签、标签所在提交已进入 `main` 并通过验签时，才发布 APK 和 SHA-256 校验文件。使用完整 Git 历史，`N` 与标签提交的 `git rev-list --count HEAD` 一致；不要用浅克隆的计数作为版本号。
 
-### 必要的 GitHub Secrets
+发标签前在仓库的 Actions Secrets 配置 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`，使用与已公开 2.1.121 安装包兼容的原签名密钥。凭据缺失、签名不符或 APK 包名/版本不符时不会发布；不能用回退的调试签名发版。不要把密钥或密码提交到 Git。
 
-要启用自动签名发布，请在 GitHub 仓库中配置以下 Secret (**Settings > Secrets and variables > Actions**)：
-
-- `KEYSTORE_BASE64`：Base64 编码后的 Android 发布密钥库文件 (`base64 -w 0 your_keystore.jks`)。
-- `KEYSTORE_PASSWORD`：密钥库密码。
-- `KEY_ALIAS`：发布密钥别名。
-- `KEY_PASSWORD`：发布密钥密码。
-
-### 自动化工作流
-
-- **Pull Requests**：构建项目以确保代码完整性。
-- **Push to Main**：构建并签名特定架构的 APK (x86_64, arm64-v8a, armeabi-v7a)，并作为工作流附件上传。
-- **Tag (v*)**：自动创建 GitHub Release 并附加签名后的 APK。
+维护版发首个标签前，使用支持 LibXposed API 102 的框架在真机测一次保存设置、旋转、通知栏手势及两种亮度模式。「灵敏度」仅调整相对亮度模式的变化幅度。
 
 ## 贡献
 

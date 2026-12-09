@@ -24,7 +24,7 @@ Version **2.1.121** uses **LibXposed API 102** (`io.github.libxposed:api:102.0.0
 
 ## Installation
 
-1. Install the APK from the [Releases](https://github.com/parallelcc/MiCTS/releases) page
+1. Install the APK from the [Releases](https://github.com/alterkeyy/betterstatusbar/releases) page
 2. Open LSPosed → Modules → enable **betterstatusbar**
 3. Ensure the scope includes **System UI**
 4. Reboot
@@ -80,25 +80,14 @@ Works on most AOSP-based Android 13+ ROMs including:
 
 The API 102 migration still requires device validation with an API 102-compatible framework.
 
-## CI/CD Setup(WIP)
+## Build checks and releases
 
-This project uses GitHub Actions for automated building, signing, and releasing architecture-specific APKs.
+Pushes to `main` and pull requests run build, lint and test checks. They never create a release. A new tag `v2.1.N` on a commit already in `main` can publish one verified APK and its SHA-256 checksum. Use a full Git checkout: `N` must match the clean tagged commit's `git rev-list --count HEAD`. Do not use a shallow worktree to choose a release number.
 
-### Required GitHub Secrets
+Configure the repository's Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` before tagging. Use the key that actually signs the existing 2.1.121 APK; automated publication rejects missing credentials, a different certificate, or an APK with the wrong package or version. A fallback debug-signed build is not a release. Keep keystore files and passwords out of Git.
 
-To enable automated signed releases, configure the following secrets in your GitHub repository (**Settings > Secrets and variables > Actions**):
+Before the first tag after these changes, smoke-test the API 102 build on the target devices: saving settings, screen rotation, swiping in the shade, and brightness modes. The sensitivity slider adjusts brightness gain in relative mode only.
 
-- `KEYSTORE_BASE64`: Your Android release keystore file, encoded in Base64 (`base64 -w 0 your_keystore.jks`).
-- `KEYSTORE_PASSWORD`: The password for your keystore.
-- `KEY_ALIAS`: The alias for your release key.
-- `KEY_PASSWORD`: The password for your release key.
-
-### Automated Workflows
-
-- **Pull Requests**: Builds the project to ensure code integrity.
-- **Push to Main**: Builds and signs architecture-specific APKs (x86_64, arm64-v8a, armeabi-v7a), uploading them as workflow artifacts.
-- **Tag (v*)**: Automatically creates a GitHub Release and attaches the signed APKs.
-  
 ## Contributing
 
 Feel free to submit Pull Requests or open Issues to discuss new features and bug fixes! 
