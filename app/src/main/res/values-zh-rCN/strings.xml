@@ -24,8 +24,8 @@
     <string name="feedback_sensitivity_title">反馈与灵敏度</string>
     <string name="haptic_intensity_title">触感强度</string>
     <string name="haptic_intensity_summary">触感反馈强度</string>
-    <string name="swipe_sensitivity_title">滑动灵敏度</string>
-    <string name="swipe_sensitivity_summary">手势响应灵敏度</string>
+    <string name="swipe_sensitivity_title">相对亮度滑动灵敏度</string>
+    <string name="swipe_sensitivity_summary">相对模式下的亮度变化幅度</string>
     <string name="advanced_gestures_title">高级手势</string>
     <string name="how_to_use_title">如何使用</string>
     <string name="how_to_use_content">• 在状态栏向右滑动增加亮度\n• 在状态栏向左滑动降低亮度\n• 支持通知栏展开或收起状态\n• 支持在锁屏界面使用\n• 百分比指示器与系统亮度一致\n• 在上方配置点击动作</string>

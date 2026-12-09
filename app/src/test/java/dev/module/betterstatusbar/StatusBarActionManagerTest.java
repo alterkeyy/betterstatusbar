@@ -2,7 +2,6 @@ package dev.module.betterstatusbar;
 
 import android.app.UiModeManager;
 import android.content.Context;
-import android.os.PowerManager;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -17,8 +16,6 @@ public class StatusBarActionManagerTest {
     Context mockContext;
     @Mock
     UiModeManager mockUiModeManager;
-    @Mock
-    PowerManager mockPowerManager;
 
     StatusBarActionManager manager;
 
@@ -27,7 +24,6 @@ public class StatusBarActionManagerTest {
         MockitoAnnotations.openMocks(this);
         manager = new StatusBarActionManager();
         when(mockContext.getSystemService(Context.UI_MODE_SERVICE)).thenReturn(mockUiModeManager);
-        when(mockContext.getSystemService(Context.POWER_SERVICE)).thenReturn(mockPowerManager);
     }
 
     @Test

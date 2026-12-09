@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission
+        android:name="dev.module.betterstatusbar.permission.SEND_PREFS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="dev.module.betterstatusbar.permission.SEND_PREFS" />
+
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.VIBRATE" />
 

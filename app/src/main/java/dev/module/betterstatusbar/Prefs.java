@@ -41,6 +41,10 @@ public final class Prefs {
     public static final String ACTION_SYSTEM_POWER_SAVE  = "system:toggle_power_save";
     public static final String ACTION_SYSTEM_LOCK_SCREEN = "system:lock_screen";
 
+    /** Signature permission that the live-preference broadcast sender must hold. */
+    public static final String PERMISSION_SEND_PREFS =
+            "dev.module.betterstatusbar.permission.SEND_PREFS";
+
     /** Broadcast for live updates — supplements Settings.Secure persistence */
     public static final String ACTION_PREFS_CHANGED  =
             "dev.module.betterstatusbar.PREFS_CHANGED";

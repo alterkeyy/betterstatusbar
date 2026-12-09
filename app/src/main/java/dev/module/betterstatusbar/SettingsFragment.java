@@ -25,6 +25,7 @@ public class SettingsFragment extends Fragment {
     private MaterialSwitch mGestureSw;
     private MaterialSwitch mOverlaySw;
     private MaterialSwitch mRelativeSw;
+    private Slider mSensitivitySlider;
 
     @Nullable
     @Override
@@ -58,6 +59,9 @@ public class SettingsFragment extends Fragment {
             try {
                 Settings.Secure.putInt(requireContext().getContentResolver(), key, val);
             } catch (Exception ignored) {}
+            if (Prefs.KEY_RELATIVE_BRIGHTNESS.equals(key) && mSensitivitySlider != null) {
+                mSensitivitySlider.setEnabled(isChecked);
+            }
             sendPrefs();
         });
     }
@@ -67,9 +71,11 @@ public class SettingsFragment extends Fragment {
         TextView hapticDesc = view.findViewById(R.id.txt_haptic_val);
         bindSlider(haptic, hapticDesc, getString(R.string.haptic_intensity_summary), Prefs.KEY_HAPTIC_INTENSITY, Prefs.DEFAULT_HAPTIC_INTENSITY, "");
 
-        Slider sensitivity = view.findViewById(R.id.slider_sensitivity);
+        mSensitivitySlider = view.findViewById(R.id.slider_sensitivity);
         TextView sensitivityDesc = view.findViewById(R.id.txt_sensitivity_val);
-        bindSlider(sensitivity, sensitivityDesc, getString(R.string.swipe_sensitivity_summary), Prefs.KEY_SWIPE_SENSITIVITY, Prefs.DEFAULT_SWIPE_SENSITIVITY, "%");
+        bindSlider(mSensitivitySlider, sensitivityDesc, getString(R.string.swipe_sensitivity_summary),
+                Prefs.KEY_SWIPE_SENSITIVITY, Prefs.DEFAULT_SWIPE_SENSITIVITY, "%");
+        mSensitivitySlider.setEnabled(mRelativeSw.isChecked());
     }
 
     private void bindSlider(Slider slider, TextView descView, String descPrefix, String key, int def, String suffix) {

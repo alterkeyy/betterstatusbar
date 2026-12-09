@@ -50,6 +50,7 @@ public class SettingsActivity extends AppCompatActivity {
     private Switch mGestureSw;
     private Switch mOverlaySw;
     private Switch mRelativeSw;
+    private Slider mSensitivitySlider;
 
     private SharedPreferences mPrefs;
 
@@ -129,10 +130,11 @@ public class SettingsActivity extends AppCompatActivity {
                 0, 3, 1f, dp, hPad, vPad);
         root.addView(divider(dp), matchWidth());
 
-        buildSliderRow(root, "Swipe Sensitivity",
-                "Gesture responsiveness",
+        mSensitivitySlider = buildSliderRow(root, getString(R.string.swipe_sensitivity_title),
+                getString(R.string.swipe_sensitivity_summary),
                 Prefs.KEY_SWIPE_SENSITIVITY, Prefs.DEFAULT_SWIPE_SENSITIVITY,
                 10, 500, 10f, dp, hPad, vPad);
+        mSensitivitySlider.setEnabled(mRelativeSw.isChecked());
         root.addView(divider(dp), matchWidth());
 
         // ── Advanced Gestures ────────────────────────────────────────────────
@@ -205,7 +207,7 @@ public class SettingsActivity extends AppCompatActivity {
         root.addView(note, matchWidth());
     }
 
-    private void buildSliderRow(LinearLayout root, String label, String desc, String prefKey, int defaultVal, float min, float max, float step, float dp, int hPad, int vPad) {
+    private Slider buildSliderRow(LinearLayout root, String label, String desc, String prefKey, int defaultVal, float min, float max, float step, float dp, int hPad, int vPad) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         row.setBackgroundColor(colSurface);
@@ -243,6 +245,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         row.addView(slider);
         root.addView(row, matchWidth());
+        return slider;
     }
 
     private void buildActionRow(LinearLayout root, String label, String prefKey, String def, float dp, int hPad, int vPad) {
@@ -392,6 +395,9 @@ public class SettingsActivity extends AppCompatActivity {
                 Settings.Secure.putInt(getContentResolver(), prefKey, checked ? 1 : 0);
             } catch (SecurityException e) {
                 // ignore
+            }
+            if (Prefs.KEY_RELATIVE_BRIGHTNESS.equals(prefKey) && mSensitivitySlider != null) {
+                mSensitivitySlider.setEnabled(checked);
             }
             sendPrefs();
         });

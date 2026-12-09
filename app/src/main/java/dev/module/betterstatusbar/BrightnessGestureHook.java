@@ -203,7 +203,6 @@ public class BrightnessGestureHook extends XposedModule {
 
     private void registerPrefsReceiver(Context context) {
         if (mReceiverRegistered) return;
-        mReceiverRegistered = true;
 
         updatePrefsFromContext(context);
         sendStatusBroadcast(context);
@@ -232,7 +231,10 @@ public class BrightnessGestureHook extends XposedModule {
         };
 
         IntentFilter filter = new IntentFilter(Prefs.ACTION_PREFS_CHANGED);
-        context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+        // SystemUI is a separate process; require the companion app's signature permission on the sender.
+        context.getApplicationContext().registerReceiver(
+                receiver, filter, Prefs.PERMISSION_SEND_PREFS, null, Context.RECEIVER_EXPORTED);
+        mReceiverRegistered = true;
         logMsg(TAG + ": prefs receiver registered");
     }
 
@@ -340,9 +342,7 @@ public class BrightnessGestureHook extends XposedModule {
             mDisplayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
             mWindowManager  = (WindowManager)  context.getSystemService(Context.WINDOW_SERVICE);
 
-            android.graphics.Rect bounds = mWindowManager.getCurrentWindowMetrics().getBounds();
-            mScreenWidth  = bounds.width();
-            mScreenHeight = bounds.height();
+            refreshWindowGeometry();
 
             float density = context.getResources().getDisplayMetrics().density;
             mGestureSlopPx = Math.max(
@@ -603,14 +603,32 @@ public class BrightnessGestureHook extends XposedModule {
         }).start();
     }
 
+    private void refreshWindowGeometry() {
+        if (mWindowManager == null) return;
+        try {
+            android.graphics.Rect bounds = mWindowManager.getCurrentWindowMetrics().getBounds();
+            if (bounds.width() > 0 && bounds.height() > 0) {
+                mScreenWidth = bounds.width();
+                mScreenHeight = bounds.height();
+            }
+        } catch (RuntimeException e) {
+            logErr(TAG + ": cannot refresh status bar window metrics", e);
+        }
+    }
+
     private boolean handleTouchEvent(MotionEvent ev, boolean isStatusBarView, View view) {
-        if (mDisplayManager == null || mScreenWidth == 0) return false;
+        if (mDisplayManager == null) return false;
 
         // Determine if this touch sequence started in the status bar region
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            refreshWindowGeometry();
+            mTouchStartedInStatusBar = false;
+            if (mScreenWidth <= 0 || mScreenHeight <= 0) return false;
             mTouchStartedInStatusBar = isStatusBarView
                     || (ev.getY() <= mScreenHeight * STATUS_BAR_Y_FRACTION);
         }
+
+        if (mScreenWidth <= 0 || mScreenHeight <= 0) return false;
 
         // Only process gestures for touches that started in the status bar
         if (mGestureDetector != null && mTouchStartedInStatusBar) {

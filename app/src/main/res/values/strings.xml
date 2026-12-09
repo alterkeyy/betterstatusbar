@@ -24,8 +24,8 @@
     <string name="feedback_sensitivity_title">Feedback &amp; Sensitivity</string>
     <string name="haptic_intensity_title">Haptic Intensity</string>
     <string name="haptic_intensity_summary">Tactile feedback strength</string>
-    <string name="swipe_sensitivity_title">Swipe Sensitivity</string>
-    <string name="swipe_sensitivity_summary">Gesture responsiveness</string>
+    <string name="swipe_sensitivity_title">Relative Swipe Sensitivity</string>
+    <string name="swipe_sensitivity_summary">Brightness change per swipe (relative mode only)</string>
     <string name="advanced_gestures_title">Advanced Gestures</string>
     <string name="how_to_use_title">How to use</string>
     <string name="how_to_use_content">• Swipe right on the status bar to increase brightness\n• Swipe left to decrease brightness\n• Works with notification shade open or closed\n• Works on the lockscreen\n• The % indicator matches system brightness\n• Configure tap actions above</string>
