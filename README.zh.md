@@ -82,9 +82,11 @@ API 102 迁移后的版本仍需在支持 API 102 的框架上完成实机验证
 
 ## 构建检查与自动发布
 
-普通推送到 `main` 或提交 PR 只执行构建、Lint 和单测，不会发布。仅当推送 `v2.1.N` 标签、标签所在提交已进入 `main` 并通过验签时，才发布 APK 和 SHA-256 校验文件。使用完整 Git 历史，`N` 与标签提交的 `git rev-list --count HEAD` 一致；不要用浅克隆的计数作为版本号。
+正式版本采用 `MAJOR.MINOR.PATCH` 语义化版本：不兼容改动升 MAJOR，兼容的新功能升 MINOR，兼容的问题修复升 PATCH。发版前先将 `gradle.properties` 中的 `appVersionName` 更新为新版本，再在已进入 `main` 的提交上打对应标签 `vMAJOR.MINOR.PATCH`。Android 的 `versionCode` 仍使用单调递增的提交计数，只作为安装器内部编号，不再拼进对外版本名。
 
-发标签前在仓库的 Actions Secrets 配置 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`，使用与已公开 2.1.121 安装包兼容的原签名密钥。凭据缺失、签名不符或 APK 包名/版本不符时不会发布；不能用回退的调试签名发版。不要把密钥或密码提交到 Git。
+任意分支 push 和面向 `main` 的 PR 都运行单测、Lint 与 Debug 构建，并上传带提交 SHA 的 APK artifact。每次推送到 `main` 还会发布签名预发布版，例如 `2.1.122-main.42.1+abcdef0`，不会覆盖最新稳定版。推送已合入 `main` 的 SemVer 标签（如 `v2.1.122`）会发布正式 APK 和 SHA-256 校验文件。发布流程会检查签名密钥兼容性，以及 APK 的包名、版本和签名，确保能升级现有 `2.1.121` 安装包。
+
+仓库 Actions Secrets 已配置为与旧版兼容的 `KEYSTORE_BASE64`、`KEYSTORE_PASSWORD`、`KEY_ALIAS` 和 `KEY_PASSWORD`。不要把密钥文件或密码提交到 Git。
 
 维护版发首个标签前，使用支持 LibXposed API 102 的框架在真机测一次保存设置、旋转、通知栏手势及两种亮度模式。「灵敏度」仅调整相对亮度模式的变化幅度。
 

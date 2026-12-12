@@ -32,13 +32,14 @@ android {
     } catch (e: Exception) {
         ""
     }
+    val appVersionName = providers.gradleProperty("appVersionName").get()
 
     defaultConfig {
         applicationId = "dev.module.betterstatusbar"
         minSdk = 33
         targetSdk = 36
         versionCode = commitCount
-        versionName = "2.1.${commitCount}${versionSuffix}"
+        versionName = "${appVersionName}${versionSuffix}"
 
         resourceConfigurations += listOf("en", "zh-rCN")
     }
