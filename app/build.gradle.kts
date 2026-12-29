@@ -1,3 +1,5 @@
+import com.android.build.api.variant.HostTestBuilder
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -64,6 +66,14 @@ android {
     }
 }
 
+// Include the release variant in the standard test task, including its Android resources.
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.apply {
+        enable = true
+        includeAndroidResources = true
+    }
+}
+
 // SESL supplies these AndroidX and Material classes under their original package names.
 configurations.configureEach {
     listOf("core", "core-ktx", "customview", "coordinatorlayout", "drawerlayout",
@@ -76,6 +86,7 @@ configurations.configureEach {
 
 dependencies {
     compileOnly(libs.libxposed.api)
+    testImplementation(libs.libxposed.api)
     implementation(libs.oneui.design) {
         // This module never uses the optional QR scanner.
         exclude(group = "androidx.camera")

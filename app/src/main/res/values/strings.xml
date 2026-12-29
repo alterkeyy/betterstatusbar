@@ -39,7 +39,18 @@
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="invalid_format">Enter a valid intent action or component</string>
-    <string name="permission_missing">Changes may reset after a reboot. Grant WRITE_SECURE_SETTINGS to keep them.</string>
+    <string name="permission_missing">Saved in the app only. Open Home to sync settings for the next restart.</string>
+    <string name="persistence_title">Keep settings after restart</string>
+    <string name="persistence_checking">Checking system settings…</string>
+    <string name="persistence_saving">Syncing settings…</string>
+    <string name="persistence_saved">Gesture settings match the values saved for System UI.</string>
+    <string name="persistence_pending">Some settings are missing or different. Sync to keep them when System UI restarts.</string>
+    <string name="persistence_failed">Could not verify all settings. Your choices are saved in the app. Try syncing again.</string>
+    <string name="persistence_denied">Changes may reset when System UI restarts. Grant permission via ADB, then sync.</string>
+    <string name="sync_settings">Sync settings</string>
+    <string name="grant_help">How to grant permission</string>
+    <string name="grant_message">Run this command on a connected computer to let BetterStatusBar write secure settings. Then tap Sync settings to save all gesture preferences.\n\n%1$s</string>
+    <string name="copy_command">Copy command</string>
 
     <!-- Action Labels -->
     <string name="battery_single_tap">Battery Single Tap</string>

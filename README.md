@@ -1,8 +1,12 @@
 # BetterStatusBar
 
-**English** | [简体中文](./README.zh.md)
+**English** | [简体中文](./README.zh.md) | [Roadmap](./ROADMAP.md)
 
 An LSPosed module, originally forked from [StatusBarBrightnessGesture](https://github.com/mbatthew/StatusBarBrightnessGesture). It lets you swipe horizontally on the status bar to control screen brightness — works with the notification shade open or closed, and on the lockscreen.
+
+## Version 2.2.1
+
+Pulling down keeps control of the notification shade even if you then move sideways. Cancelling a swipe clears the temporary brightness without committing it. Home now shows when settings need to be synced for the next System UI restart. After granting the permission below, tap **Sync settings** to retry. Custom intents accept both relative and fully qualified activity names.
 
 ## Version 2.2.0
 
@@ -40,7 +44,7 @@ Connect your device via ADB and run:
 ```bash
 adb shell pm grant dev.module.betterstatusbar android.permission.WRITE_SECURE_SETTINGS
 ```
-This only needs to be run once after a fresh install. It survives reboots and app updates.
+After granting access, open Home and tap **Sync settings**. The app writes existing preferences and checks each saved value. The permission normally survives reboots and app updates.
 
 ## Usage
 
@@ -95,7 +99,7 @@ python3 app/src/test/python/test_maintenance_contract.py
 
 Releases use semantic versions in `MAJOR.MINOR.PATCH` form. Increase MAJOR for incompatible changes, MINOR for compatible features, and PATCH for compatible fixes. Update `appVersionName` in `gradle.properties` to the next version before creating its matching `vMAJOR.MINOR.PATCH` tag. Android `versionCode` remains an internal, monotonically increasing commit count; it is not part of the public version name.
 
-Every branch push and pull request to `main` runs tests, lint, and a debug build. Branch builds upload a SHA-named APK artifact. Each push to `main` also publishes a signed prerelease such as `2.1.122-main.42.1+abcdef0`; it does not become the latest stable release. A matching SemVer tag on a commit already in `main`, such as `v2.1.122`, publishes the stable Release APK and its SHA-256 checksum. Both release paths reject a missing or incompatible signing key and validate the package, version, and APK signature against existing version 2.1.121 installs.
+Every branch push and pull request to `main` runs debug and release unit tests, lint, and a debug build. Branch builds upload a SHA-named APK artifact. Each push to `main` also publishes a signed prerelease such as `2.1.122-main.42.1+abcdef0`; it does not become the latest stable release. A matching SemVer tag on a commit already in `main`, such as `v2.1.122`, publishes the stable Release APK and its SHA-256 checksum. Both release paths reject a missing or incompatible signing key and validate the package, version, and APK signature against existing version 2.1.121 installs.
 
 The repository Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` contain the compatible signing key. Keep keystore files and passwords out of Git.
 

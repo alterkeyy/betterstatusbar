@@ -26,7 +26,12 @@ public class BrightnessCalculator {
         }
     }
 
+    static boolean validRange(float min, float max) {
+        return Float.isFinite(min) && Float.isFinite(max) && min >= 0f && max > min;
+    }
+
     public static float computeAbsoluteBrightness(float fingerX, int screenWidth, float min, float max) {
+        if (!validRange(min, max) || screenWidth <= 0 || !Float.isFinite(fingerX)) return Float.NaN;
         float fraction = Math.max(0f, Math.min(1f, fingerX / screenWidth));
         float linearFraction = gammaToLinear(fraction);
         return Math.max(min, Math.min(max, min + linearFraction * (max - min)));
@@ -34,10 +39,13 @@ public class BrightnessCalculator {
 
     public static float computeRelativeBrightness(float initialBrightness, float initialX, float currentX,
                                                   int screenWidth, float min, float max, float sensitivity) {
+        if (!validRange(min, max) || screenWidth <= 0 || !Float.isFinite(initialBrightness)
+                || !Float.isFinite(initialX) || !Float.isFinite(currentX)
+                || !Float.isFinite(sensitivity) || sensitivity <= 0f) return Float.NaN;
         float deltaX = currentX - initialX;
         float fractionDelta = (deltaX / screenWidth) * sensitivity;
         
-        float initialFraction = (initialBrightness - min) / (max - min);
+        float initialFraction = Math.max(0f, Math.min(1f, (initialBrightness - min) / (max - min)));
         float initialGammaFraction = linearToGamma(initialFraction);
         
         float newGammaFraction = Math.max(0f, Math.min(1f, initialGammaFraction + fractionDelta));

@@ -5,7 +5,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -163,7 +162,8 @@ public class SettingsFragment extends Fragment {
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String action = input.getText().toString().trim();
-            if (!action.isEmpty() && !action.matches("intent:[^/\\s]+(/[^/\\s]+)?")) {
+            StatusBarActionManager.ParsedAction parsed = StatusBarActionManager.parseAction(action);
+            if (!action.isEmpty() && (parsed == null || !parsed.isIntent())) {
                 input.setError(getString(R.string.invalid_format));
                 return;
             }
@@ -173,9 +173,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void applyAction(String key, String action, TextView value) {
-        if (!prefs.putAction(key, action)) {
-            Toast.makeText(requireContext(), R.string.permission_missing, Toast.LENGTH_SHORT).show();
-        }
+        prefs.putAction(key, action);
         value.setText(Prefs.getActionLabel(requireContext(), action));
     }
 

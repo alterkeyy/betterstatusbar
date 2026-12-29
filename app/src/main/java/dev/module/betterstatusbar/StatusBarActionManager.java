@@ -1,6 +1,7 @@
 package dev.module.betterstatusbar;
 
 import android.app.UiModeManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.PowerManager;
@@ -82,6 +83,17 @@ public class StatusBarActionManager {
         return Area.BACKGROUND;
     }
 
+    private static boolean isQualifiedName(String value) {
+        boolean start = true;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (start ? !Character.isJavaIdentifierStart(c)
+                    : c != '.' && !Character.isJavaIdentifierPart(c)) return false;
+            start = c == '.';
+        }
+        return !start;
+    }
+
     public static ParsedAction parseAction(String action) {
         if (action == null) {
             return null;
@@ -89,9 +101,14 @@ public class StatusBarActionManager {
 
         if (action.startsWith("intent:")) {
             String intentStr = action.substring(7);
-            if (intentStr.contains("/")) {
-                String[] parts = intentStr.split("/");
-                return new ParsedAction(null, parts[0], parts[1], null);
+            if (intentStr.isEmpty() || intentStr.chars().anyMatch(Character::isWhitespace)) return null;
+            int separator = intentStr.indexOf('/');
+            if (separator >= 0) {
+                String pkg = intentStr.substring(0, separator);
+                String cls = intentStr.substring(separator + 1);
+                String name = cls.startsWith(".") ? cls.substring(1) : cls;
+                if (!isQualifiedName(pkg) || !isQualifiedName(name)) return null;
+                return new ParsedAction(null, pkg, cls, null);
             } else {
                 return new ParsedAction(intentStr, null, null, null);
             }
@@ -113,8 +130,7 @@ public class StatusBarActionManager {
 
             Intent intent;
             if (pa.pkg != null && pa.cls != null) {
-                intent = new Intent();
-                intent.setClassName(pa.pkg, pa.cls);
+                intent = new Intent().setComponent(ComponentName.createRelative(pa.pkg, pa.cls));
             } else {
                 intent = new Intent(pa.intentAction);
             }

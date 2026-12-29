@@ -1,6 +1,5 @@
 package dev.module.betterstatusbar;
 
-import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -12,12 +11,14 @@ import android.graphics.Typeface;
 import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.TextView;
 
@@ -29,13 +30,12 @@ import androidx.annotation.NonNull;
 
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
-import io.github.libxposed.api.XposedModuleInterface;
 
 /**
  * LSPosed module — status bar brightness gesture.
  */
 @SuppressWarnings({"JavaReflectionMemberAccess", "ConstantConditions"})
-public class BrightnessGestureHook extends XposedModule {
+public class BrightnessGestureHook extends XposedModule implements StatusBarTouchHandler.Target {
 
     private static final String TAG = "BrightnessGestureHook";
     private static final String SYSTEMUI_PACKAGE = "com.android.systemui";
@@ -56,21 +56,16 @@ public class BrightnessGestureHook extends XposedModule {
             "com.android.systemui.statusbar.phone.PhoneStatusBarView";
     private static final String SHADE_WINDOW_CLASS =
             "com.android.systemui.shade.NotificationShadeWindowView";
-    private static final String BRIGHTNESS_UTILS_CLASS =
-            "com.android.settingslib.display.BrightnessUtils";
-
-    private static final int GAMMA_SPACE_MAX = 1023;
-    private static final float STATUS_BAR_Y_FRACTION = 0.06f;
-    private static final float HORIZONTAL_RATIO = 2.0f;
     private static final long INDICATOR_DISMISS_DELAY_MS = 800;
 
     // ── Per-gesture state ─────────────────────────────────────────────────────
 
     private float mDownX;
-    private float mDownY;
+    private final StatusBarTouchHandler mTouch = new StatusBarTouchHandler(this);
     private float mInitialBrightness;
-    private boolean mGestureActive = false;
-    private boolean mTouchStartedInStatusBar = false;
+    private boolean mForwardingCancel;
+    private boolean mResourcesInitialized;
+    private int mPreviewGeneration;
 
     // ── Cached resources ──────────────────────────────────────────────────────
 
@@ -85,7 +80,6 @@ public class BrightnessGestureHook extends XposedModule {
     private Method mSetTemporaryBrightnessMethod;
     private Method mSetBrightnessMethod;
     private Method mGetBrightnessInfoMethod;
-    private Method mConvertLinearToGammaMethod;
 
     private Field mBrightnessField;
     private Field mBrightnessMinField;
@@ -184,12 +178,7 @@ public class BrightnessGestureHook extends XposedModule {
                 Object result = chain.proceed();
                 try {
                     View thisView = (View) chain.getThisObject();
-                    Context ctx = (Context) thisView.getClass()
-                            .getMethod("getContext").invoke(thisView);
-                    if (ctx != null) {
-                        if (!mReceiverRegistered) registerPrefsReceiver(ctx);
-                        if (mDisplayManager == null) initDisplayResources(ctx);
-                    }
+                    initDisplayResources(thisView.getContext());
                 } catch (Throwable t) {
                     logMsg(TAG + ": onAttachedToWindow init failed: " + t);
                 }
@@ -211,7 +200,8 @@ public class BrightnessGestureHook extends XposedModule {
             @Override
             public void onReceive(Context ctx, Intent intent) {
                 if (!Prefs.ACTION_PREFS_CHANGED.equals(intent.getAction())) return;
-                boolean prevGesture = mGestureEnabled;
+                boolean wasEnabled = mGestureEnabled;
+                boolean previousRelativeMode = mRelativeEnabled;
                 
                 mGestureEnabled = intent.getBooleanExtra(Prefs.KEY_GESTURE_ENABLED, true);
                 mOverlayEnabled  = intent.getBooleanExtra(Prefs.KEY_OVERLAY_ENABLED,  true);
@@ -224,9 +214,10 @@ public class BrightnessGestureHook extends XposedModule {
                 updateActionsFromIntent(intent);
 
                 logMsg(TAG + ": prefs updated via broadcast");
-                if (prevGesture && !mGestureEnabled && mIndicatorAttached) {
-                    hideIndicator();
+                if ((wasEnabled && !mGestureEnabled) || previousRelativeMode != mRelativeEnabled) {
+                    mTouch.cancel();
                 }
+                if (!mOverlayEnabled || !mGestureEnabled) removeIndicator();
             }
         };
 
@@ -305,26 +296,7 @@ public class BrightnessGestureHook extends XposedModule {
             Class<?> cls = Class.forName(className, false, classLoader);
             Method target = cls.getDeclaredMethod(methodName, MotionEvent.class);
             deoptimize(target);
-            hook(target).intercept(chain -> {
-                MotionEvent ev = (MotionEvent) chain.getArgs().get(0);
-                if (ev == null) return chain.proceed();
-                
-                View thisView = (View) chain.getThisObject();
-                if (mDisplayManager == null) {
-                    try {
-                        Context ctx = (Context) thisView.getClass()
-                                .getMethod("getContext").invoke(thisView);
-                        if (ctx != null) initDisplayResources(ctx);
-                    } catch (Throwable t) {
-                        logMsg(TAG + ": display init failed: " + t);
-                    }
-                }
-
-                if (handleTouchEvent(ev, isStatusBarView, thisView)) {
-                    return true;
-                }
-                return chain.proceed();
-            });
+            hook(target).intercept(chain -> interceptTouch(chain, isStatusBarView));
             logMsg(TAG + ": hooked " + className + "." + methodName);
         } catch (ClassNotFoundException e) {
             logMsg(TAG + ": class not found: " + className);
@@ -335,56 +307,75 @@ public class BrightnessGestureHook extends XposedModule {
         }
     }
 
-    @SuppressLint("BlockedPrivateApi")
-    private void initDisplayResources(Context context) {
-        try {
-            if (mMainHandler == null) mMainHandler = new Handler(Looper.getMainLooper());
-            mDisplayManager = (DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
-            mWindowManager  = (WindowManager)  context.getSystemService(Context.WINDOW_SERVICE);
-
-            refreshWindowGeometry();
-
-            float density = context.getResources().getDisplayMetrics().density;
-            mGestureSlopPx = Math.max(
-                    ViewConfiguration.get(context).getScaledTouchSlop(), 12f * density);
-
-            mSetTemporaryBrightnessMethod = DisplayManager.class
-                    .getDeclaredMethod("setTemporaryBrightness", int.class, float.class);
-            mSetTemporaryBrightnessMethod.setAccessible(true);
-
-            mSetBrightnessMethod = DisplayManager.class
-                    .getDeclaredMethod("setBrightness", int.class, float.class);
-            mSetBrightnessMethod.setAccessible(true);
-
-            mGetBrightnessInfoMethod = Display.class.getDeclaredMethod("getBrightnessInfo");
-            mGetBrightnessInfoMethod.setAccessible(true);
-
+    Object interceptTouch(XposedInterface.Chain chain, boolean isStatusBarView) throws Throwable {
+        MotionEvent ev = (MotionEvent) chain.getArgs().get(0);
+        if (ev == null || mForwardingCancel) return chain.proceed();
+        View view = (View) chain.getThisObject();
+        if (!mResourcesInitialized && ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
             try {
-                Class<?> bu = Class.forName(
-                        BRIGHTNESS_UTILS_CLASS, false, context.getClassLoader());
-                mConvertLinearToGammaMethod = bu.getMethod(
-                        "convertLinearToGammaFloat", float.class, float.class, float.class);
-                logMsg(TAG + ": found BrightnessUtils.convertLinearToGammaFloat");
-            } catch (Throwable t) {
-                logMsg(TAG + ": BrightnessUtils not found, using fallback");
+                initDisplayResources(view.getContext());
+            } catch (RuntimeException e) {
+                logErr(TAG + ": gesture initialization failed", e);
+                return chain.proceed();
             }
-
-            if (mGestureDetector == null) {
-                mGestureDetector = new StatusBarGestureDetector(context, (view, ev, type) -> {
-                    View tapped = findTappedView(view, ev.getX(), ev.getY());
-                    mActionManager.handleGesture(context, tapped, type);
-                    if (mLoggingEnabled) {
-                        sendLog(context, "Gesture: " + type + " on " + tapped.getClass().getSimpleName());
-                    }
-                });
+        }
+        StatusBarTouchHandler.Result result = handleTouchEvent(ev, isStatusBarView, view);
+        if (result == StatusBarTouchHandler.Result.PASS) return chain.proceed();
+        if (result == StatusBarTouchHandler.Result.CLAIM) {
+            // DOWN went to System UI. End its stream before consuming the remaining moves.
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            mForwardingCancel = true;
+            try {
+                chain.proceed(new Object[]{cancel});
+            } finally {
+                mForwardingCancel = false;
+                cancel.recycle();
             }
+        }
+        return true;
+    }
 
-            readBrightnessRange();
-            initIndicator(context);
+    private void initDisplayResources(Context context) {
+        if (mMainHandler == null) mMainHandler = new Handler(Looper.getMainLooper());
+        if (!mReceiverRegistered) {
+            try {
+                registerPrefsReceiver(context);
+            } catch (RuntimeException e) {
+                logErr(TAG + ": preference registration failed", e);
+            }
+        }
+        mWindowManager = context.getSystemService(WindowManager.class);
+        mDisplayManager = context.getSystemService(DisplayManager.class);
+        mGestureSlopPx = Math.max(ViewConfiguration.get(context).getScaledTouchSlop(),
+                12f * context.getResources().getDisplayMetrics().density);
 
-            logMsg(TAG + ": display init complete");
-        } catch (Throwable t) {
-            logMsg(TAG + ": initDisplayResources failed: " + t);
+        // Taps work even on ROMs without the brightness methods.
+        if (mGestureDetector == null) {
+            mGestureDetector = new StatusBarGestureDetector(context, (view, ev, type) -> {
+                View tapped = findTappedView(view, ev.getX(), ev.getY());
+                mActionManager.handleGesture(context, tapped, type);
+                if (mLoggingEnabled) {
+                    sendLog(context, "Gesture: " + type + " on " + tapped.getClass().getSimpleName());
+                }
+            });
+        }
+        mSetTemporaryBrightnessMethod = displayMethod(DisplayManager.class,
+                "setTemporaryBrightness", int.class, float.class);
+        mSetBrightnessMethod = displayMethod(DisplayManager.class, "setBrightness", int.class, float.class);
+        mGetBrightnessInfoMethod = displayMethod(Display.class, "getBrightnessInfo");
+        if (mIndicatorView == null) initIndicator(context);
+        mResourcesInitialized = mDisplayManager != null && mWindowManager != null && mReceiverRegistered;
+    }
+
+    private Method displayMethod(Class<?> owner, String name, Class<?>... arguments) {
+        try {
+            Method method = owner.getDeclaredMethod(name, arguments);
+            method.setAccessible(true);
+            return method;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            logErr(TAG + ": unavailable display method " + name, e);
+            return null;
         }
     }
 
@@ -430,25 +421,25 @@ public class BrightnessGestureHook extends XposedModule {
         return root;
     }
 
-    private void readBrightnessRange() {
+    private boolean readBrightness() {
+        if (mGetBrightnessInfoMethod == null || mDisplayManager == null) return false;
         try {
             Display display = mDisplayManager.getDisplay(Display.DEFAULT_DISPLAY);
-            if (display == null) return;
+            if (display == null) return false;
             Object info = mGetBrightnessInfoMethod.invoke(display);
-            if (info == null) return;
-            
-            mBrightnessMin = getFloatSafe(info, "brightnessMinimum", 0.0f);
-            mBrightnessMax = getFloatSafe(info, "brightnessMaximum", 1.0f);
-            
-            if (mBrightnessMax <= mBrightnessMin) {
-                mBrightnessMin = 0.0f;
-                mBrightnessMax = 1.0f;
-            }
-            logMsg(TAG + ": range updated: [" + mBrightnessMin + ", " + mBrightnessMax + "]");
-        } catch (Throwable t) {
-            mBrightnessMin = 0.0f;
-            mBrightnessMax = 1.0f;
-            logMsg(TAG + ": readBrightnessRange fallback: " + t);
+            if (info == null) return false;
+            float min = getFloatSafe(info, "brightnessMinimum", Float.NaN);
+            float max = getFloatSafe(info, "brightnessMaximum", Float.NaN);
+            float current = getFloatSafe(info, "brightness", Float.NaN);
+            if (!BrightnessCalculator.validRange(min, max) || !Float.isFinite(current)
+                    || current < 0f) return false;
+            mBrightnessMin = min;
+            mBrightnessMax = max;
+            mInitialBrightness = Math.max(min, Math.min(max, current));
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            logErr(TAG + ": reading brightness failed", e);
+            return false;
         }
     }
 
@@ -558,12 +549,8 @@ public class BrightnessGestureHook extends XposedModule {
 
         mMainHandler.removeCallbacks(mDismissIndicator);
 
-        float systemVal = getCurrentBrightness();
-        // If system hasn't updated yet (same as initial), or we're in a fast gesture, use targetValue for smoothness
-        float displayVal = (mGestureActive && Math.abs(systemVal - mInitialBrightness) < 0.0001f) 
-                ? targetValue : systemVal;
-
-        int pct = linearToDisplayPct(displayVal);
+        mIndicatorView.animate().cancel();
+        int pct = linearToDisplayPct(targetValue);
         mIndicatorView.setText(pct + "%");
         
         if (mLastIndicatorW == 0 || pct % 10 == 0 || pct < 10 || pct > 90) {
@@ -594,17 +581,22 @@ public class BrightnessGestureHook extends XposedModule {
     private void hideIndicator() {
         if (mIndicatorView == null || mMainHandler == null) return;
         mMainHandler.removeCallbacks(mDismissIndicator);
-        mIndicatorView.animate().alpha(0f).setDuration(200).withEndAction(() -> {
-            if (mIndicatorAttached && mWindowManager != null) {
-                try { mWindowManager.removeView(mIndicatorView); }
-                catch (Throwable ignored) {}
-                mIndicatorAttached = false;
-            }
-        }).start();
+        mIndicatorView.animate().alpha(0f).setDuration(200).withEndAction(this::removeIndicator).start();
+    }
+
+    private void removeIndicator() {
+        if (mMainHandler != null) mMainHandler.removeCallbacks(mDismissIndicator);
+        if (mIndicatorView != null) mIndicatorView.animate().cancel();
+        if (mIndicatorAttached && mWindowManager != null) {
+            try { mWindowManager.removeView(mIndicatorView); }
+            catch (RuntimeException e) { logErr(TAG + ": cannot remove indicator", e); }
+            mIndicatorAttached = false;
+        }
     }
 
     private void refreshWindowGeometry() {
         if (mWindowManager == null) return;
+        mScreenWidth = mScreenHeight = 0;
         try {
             android.graphics.Rect bounds = mWindowManager.getCurrentWindowMetrics().getBounds();
             if (bounds.width() > 0 && bounds.height() > 0) {
@@ -616,140 +608,126 @@ public class BrightnessGestureHook extends XposedModule {
         }
     }
 
-    private boolean handleTouchEvent(MotionEvent ev, boolean isStatusBarView, View view) {
-        if (mDisplayManager == null) return false;
-
-        // Determine if this touch sequence started in the status bar region
+    StatusBarTouchHandler.Result handleTouchEvent(MotionEvent ev, boolean isStatusBarView, View view) {
+        boolean eligible = false;
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
             refreshWindowGeometry();
-            mTouchStartedInStatusBar = false;
-            if (mScreenWidth <= 0 || mScreenHeight <= 0) return false;
-            mTouchStartedInStatusBar = isStatusBarView
-                    || (ev.getY() <= mScreenHeight * STATUS_BAR_Y_FRACTION);
+            Display display = view.getDisplay();
+            eligible = (display == null || display.getDisplayId() == Display.DEFAULT_DISPLAY)
+                    && (isStatusBarView || inStatusBar(view, ev.getRawY()));
         }
-
-        if (mScreenWidth <= 0 || mScreenHeight <= 0) return false;
-
-        // Only process gestures for touches that started in the status bar
-        if (mGestureDetector != null && mTouchStartedInStatusBar) {
-            mGestureDetector.onTouchEvent(view, ev);
-        }
-
-        switch (ev.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:   return onDown(ev, isStatusBarView);
-            case MotionEvent.ACTION_MOVE:   return onMove(ev, view);
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL: return onUpOrCancel(ev);
-            default: return false;
-        }
+        return mTouch.handle(view, ev, eligible, mGestureSlopPx, mGestureDetector);
     }
 
-    private boolean onDown(MotionEvent ev, boolean isStatusBarView) {
-        mGestureActive = false;
-        if (!mTouchStartedInStatusBar) return false;
-        
-        mDownX = ev.getX();
-        mDownY = ev.getY();
-        mInitialBrightness = getCurrentBrightness();
-        return false;
+    static boolean inStatusBar(View view, float rawY) {
+        WindowInsets insets = view.getRootWindowInsets();
+        int top = insets == null ? 0
+                : insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top;
+        if (top <= 0) {
+            // A detached or just-created shade may not have insets yet.
+            top = Math.round(24 * view.getResources().getDisplayMetrics().density);
+        }
+        return rawY >= 0 && rawY < top;
     }
 
-    private boolean onMove(MotionEvent ev, View view) {
-        if (!mTouchStartedInStatusBar) return false;
-        if (!mGestureEnabled) return false;
+    @Override public boolean beginSwipe(View view, float downX, float x) {
+        if (!mGestureEnabled || mMainHandler == null || mScreenWidth <= 0 || mScreenHeight <= 0
+                || mSetTemporaryBrightnessMethod == null || mSetBrightnessMethod == null
+                || !readBrightness()) return false;
+        mDownX = downX;
+        float first = computeBrightness(x);
+        if (!Float.isFinite(first) || !setTemporaryBrightness(first)) return false;
+        mPreviewGeneration++;
+        mLastUpdateTime = SystemClock.uptimeMillis();
+        mHapticHandler.start(view.getContext(), downX, mScreenWidth, mHapticIntensity);
+        mHapticHandler.update(view, x);
+        showIndicator(x, first);
+        return true;
+    }
 
-        float absDX = Math.abs(ev.getX() - mDownX);
-        float absDY = Math.abs(ev.getY() - mDownY);
-        if (!mGestureActive) {
-            if (absDX <= mGestureSlopPx || absDX <= absDY * HORIZONTAL_RATIO) return false;
-            mGestureActive = true;
-            mHapticHandler.start(view.getContext(), mDownX, mScreenWidth, mHapticIntensity);
+    @Override public void updateSwipe(View view, float x) {
+        if (!mGestureEnabled) {
+            mTouch.cancel();
+            return;
         }
-
-        mHapticHandler.update(view, ev.getX());
-
-        float brightness = computeBrightness(ev.getX());
-        mPendingBrightness = brightness;
-        mPendingFingerX = ev.getX();
-        
-        long now = System.currentTimeMillis();
-        long elapsed = now - mLastUpdateTime;
+        mHapticHandler.update(view, x);
+        mPendingBrightness = computeBrightness(x);
+        mPendingFingerX = x;
+        long elapsed = SystemClock.uptimeMillis() - mLastUpdateTime;
         if (elapsed >= UPDATE_THROTTLE_MS) {
             mMainHandler.removeCallbacks(mUpdateBrightness);
             updateBrightnessInternal();
         } else if (!mMainHandler.hasCallbacks(mUpdateBrightness)) {
             mMainHandler.postDelayed(mUpdateBrightness, UPDATE_THROTTLE_MS - elapsed);
         }
-        return true;
     }
 
     private void updateBrightnessInternal() {
         if (mPendingBrightness < 0) return;
-        setTemporaryBrightness(mPendingBrightness);
+        if (!Float.isFinite(mPendingBrightness) || !setTemporaryBrightness(mPendingBrightness)) {
+            mTouch.cancel();
+            return;
+        }
         showIndicator(mPendingFingerX, mPendingBrightness);
-        mLastUpdateTime = System.currentTimeMillis();
+        mLastUpdateTime = SystemClock.uptimeMillis();
     }
 
-    private boolean onUpOrCancel(MotionEvent ev) {
-        if (!mGestureActive) {
-            mTouchStartedInStatusBar = false;
-            return false;
-        }
+    private void stopPreviewUpdates() {
         mMainHandler.removeCallbacks(mUpdateBrightness);
-        
-        boolean cancelled = ev.getActionMasked() == MotionEvent.ACTION_CANCEL;
-        float finalBrightness = cancelled
-                ? getCurrentBrightness()
-                : computeBrightness(ev.getX());
-        setTemporaryBrightness(finalBrightness);
-        commitBrightness(finalBrightness);
-        showIndicator(ev.getX(), finalBrightness); // Show final value
-        if (mMainHandler != null)
-            mMainHandler.postDelayed(mDismissIndicator, INDICATOR_DISMISS_DELAY_MS);
-        mGestureActive = false;
-        mTouchStartedInStatusBar = false;
         mPendingBrightness = -1f;
-        return true;
+        mPendingFingerX = -1f;
+    }
+
+    @Override public void cancelSwipe() {
+        stopPreviewUpdates();
+        // Android's BRIGHTNESS_INVALID_FLOAT sentinel clears only the temporary override.
+        setTemporaryBrightness(Float.NaN);
+        removeIndicator();
+    }
+
+    @Override public void finishSwipe(float fingerX) {
+        float brightness = computeBrightness(fingerX);
+        if (!mGestureEnabled || !Float.isFinite(brightness) || !setTemporaryBrightness(brightness)) {
+            cancelSwipe();
+            return;
+        }
+        stopPreviewUpdates();
+        commitBrightness(brightness);
+        showIndicator(fingerX, brightness);
+        mMainHandler.postDelayed(mDismissIndicator, INDICATOR_DISMISS_DELAY_MS);
     }
 
     private float computeBrightness(float fingerX) {
-        if (mBrightnessMin < 0) readBrightnessRange();
-        float sensitivity = mSwipeSensitivity / 100f;
         if (mRelativeEnabled) {
             return BrightnessCalculator.computeRelativeBrightness(
-                    mInitialBrightness, mDownX, fingerX, mScreenWidth, mBrightnessMin, mBrightnessMax, sensitivity);
-        } else {
-            return BrightnessCalculator.computeAbsoluteBrightness(
-                    fingerX, mScreenWidth, mBrightnessMin, mBrightnessMax);
+                    mInitialBrightness, mDownX, fingerX, mScreenWidth, mBrightnessMin,
+                    mBrightnessMax, mSwipeSensitivity / 100f);
+        }
+        return BrightnessCalculator.computeAbsoluteBrightness(
+                fingerX, mScreenWidth, mBrightnessMin, mBrightnessMax);
+    }
+
+    private boolean setTemporaryBrightness(float brightness) {
+        try {
+            mSetTemporaryBrightnessMethod.invoke(mDisplayManager, Display.DEFAULT_DISPLAY, brightness);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            logErr(TAG + ": setTemporaryBrightness failed", e);
+            return false;
         }
     }
 
-    private void setTemporaryBrightness(float brightness) {
-        if (mSetTemporaryBrightnessMethod == null) return;
-        try { mSetTemporaryBrightnessMethod.invoke(
-                mDisplayManager, Display.DEFAULT_DISPLAY, brightness); }
-        catch (Throwable t) { logMsg(TAG + ": setTemporaryBrightness: " + t); }
-    }
-
     private void commitBrightness(float brightness) {
-        if (mSetBrightnessMethod == null) return;
+        int generation = mPreviewGeneration;
         mBgExecutor.execute(() -> {
-            try { mSetBrightnessMethod.invoke(
-                    mDisplayManager, Display.DEFAULT_DISPLAY, brightness); }
-            catch (Throwable t) { logMsg(TAG + ": setBrightness: " + t); }
+            try {
+                mSetBrightnessMethod.invoke(mDisplayManager, Display.DEFAULT_DISPLAY, brightness);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                logErr(TAG + ": setBrightness failed", e);
+                mMainHandler.post(() -> {
+                    if (generation == mPreviewGeneration) cancelSwipe();
+                });
+            }
         });
-    }
-
-    private float getCurrentBrightness() {
-        if (mBrightnessMin < 0) readBrightnessRange();
-        try {
-            if (mGetBrightnessInfoMethod == null) return (mBrightnessMin + mBrightnessMax) / 2f;
-            Display display = mDisplayManager.getDisplay(Display.DEFAULT_DISPLAY);
-            if (display == null) return (mBrightnessMin + mBrightnessMax) / 2f;
-            Object info = mGetBrightnessInfoMethod.invoke(display);
-            if (info == null) return (mBrightnessMin + mBrightnessMax) / 2f;
-            float b = getFloatSafe(info, "brightness", (mBrightnessMin + mBrightnessMax) / 2f);
-            return Math.max(mBrightnessMin, Math.min(mBrightnessMax, b));
-        } catch (Throwable t) { return 0.5f; }
     }
 }

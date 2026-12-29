@@ -71,6 +71,31 @@
             </LinearLayout>
         </LinearLayout>
 
+        <LinearLayout
+            style="@style/Group"
+            android:layout_marginTop="12dp"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp"
+            android:showDividers="none">
+            <TextView style="@style/RowTitle" android:text="@string/persistence_title" />
+            <TextView
+                android:id="@+id/persistence_detail"
+                style="@style/RowValue"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/secondary_text"
+                android:accessibilityLiveRegion="polite" />
+            <Button
+                android:id="@+id/sync_settings"
+                style="@style/OneUI.ContainedButton"
+                android:theme="@style/OneUI.ContainedTransparentButtonTheme"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:minHeight="48dp"
+                android:text="@string/sync_settings" />
+        </LinearLayout>
+
         <TextView style="@style/SectionTitle" android:text="@string/how_to_use_title" />
         <TextView
             style="@style/RowTitle"
