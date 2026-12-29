@@ -31,15 +31,14 @@ class MaintenanceContractTest(unittest.TestCase):
         )
 
     def test_relative_sensitivity_enabled_only_for_relative_mode(self):
-        for filename in ("SettingsFragment.java", "SettingsActivity.java"):
-            with self.subTest(file=filename):
-                ui = (SRC / filename).read_text()
-                self.assertIn("mSensitivitySlider.setEnabled(mRelativeSw.isChecked())", ui)
-                self.assertRegex(
-                    ui,
-                    r"Prefs\.KEY_RELATIVE_BRIGHTNESS\.equals\(\w+\) && mSensitivitySlider != null\)"
-                    r"\s*\{\s*mSensitivitySlider\.setEnabled\(\w+\);",
-                )
+        # The launcher and exported shortcut now share one settings fragment.
+        shortcut = (SRC / "SettingsActivity.java").read_text()
+        self.assertIn("extends MainActivity", shortcut)
+        self.assertIn("return R.id.navigation_settings", shortcut)
+        ui = (SRC / "SettingsFragment.java").read_text()
+        self.assertIn("sensitivity.setEnabled(relative.isChecked())", ui)
+        self.assertRegex(ui, r"bindSwitch\(relative, Prefs.KEY_RELATIVE_BRIGHTNESS,\s*"
+                             r"Prefs.DEFAULT_RELATIVE_BRIGHTNESS, updateSensitivity\)")
         for folder, label in (
             ("values", "Relative Swipe Sensitivity"),
             ("values-zh-rCN", "相对亮度滑动灵敏度"),

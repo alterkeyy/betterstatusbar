@@ -1,282 +1,101 @@
-<?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/windowBackground">
+    android:id="@+id/settings_scroll"
+    style="@style/Page">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingTop="6dp">
 
-        <!-- Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginBottom="16dp"
-            android:text="@string/settings_title"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+        <LinearLayout style="@style/Group">
+            <dev.oneuiproject.oneui.widget.SwitchItemView
+                android:id="@+id/sw_gesture"
+                style="@style/SwitchRow"
+                app:title="@string/enable_gesture_title"
+                app:summaryOn="@string/enable_gesture_summary"
+                app:summaryOff="@string/enable_gesture_summary" />
+            <dev.oneuiproject.oneui.widget.SwitchItemView
+                android:id="@+id/sw_overlay"
+                style="@style/SwitchRow"
+                app:title="@string/show_indicator_title"
+                app:summaryOn="@string/show_indicator_summary"
+                app:summaryOff="@string/show_indicator_summary" />
+            <dev.oneuiproject.oneui.widget.SwitchItemView
+                android:id="@+id/sw_relative"
+                style="@style/SwitchRow"
+                app:title="@string/relative_adjustment_title"
+                app:summaryOn="@string/relative_adjustment_summary"
+                app:summaryOff="@string/relative_adjustment_summary" />
+        </LinearLayout>
 
-        <!-- General Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/general_header"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:textColor="?attr/colorPrimary" />
-
-        <!-- General Card -->
-        <com.google.android.material.card.MaterialCardView
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="24dp">
-
+        <TextView style="@style/SectionTitle" android:text="@string/feedback_sensitivity_title" />
+        <LinearLayout style="@style/Group">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="22dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="6dp">
 
-                <include layout="@layout/row_action" android:id="@+id/row_language" />
+                <TextView style="@style/RowTitle" android:text="@string/haptic_intensity_title" />
+                <TextView android:id="@+id/txt_haptic_val" style="@style/RowValue" />
 
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Gesture Settings Card -->
-        <com.google.android.material.card.MaterialCardView
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="24dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/core_gestures_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                <!-- Enable Gesture -->
-                <LinearLayout
-                    android:id="@+id/row_enable_gesture"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/enable_gesture_title"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/enable_gesture_summary"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?android:attr/textColorSecondary" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/sw_gesture"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <!-- Show indicator -->
-                <LinearLayout
-                    android:id="@+id/row_show_indicator"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/show_indicator_title"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/show_indicator_summary"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?android:attr/textColorSecondary" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/sw_overlay"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <!-- Relative Adjustment -->
-                <LinearLayout
-                    android:id="@+id/row_relative_adj"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/relative_adjustment_title"
-                            android:textAppearance="?attr/textAppearanceBodyLarge" />
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/relative_adjustment_summary"
-                            android:textAppearance="?attr/textAppearanceBodySmall"
-                            android:textColor="?android:attr/textColorSecondary" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/sw_relative"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Haptics Card -->
-        <com.google.android.material.card.MaterialCardView
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="24dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/feedback_sensitivity_title"
-                    android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-                <!-- Haptic Intensity -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/haptic_intensity_title"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
-                <TextView
-                    android:id="@+id/txt_haptic_val"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/haptic_intensity_summary"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-                <com.google.android.material.slider.Slider
+                <dev.oneuiproject.oneui.widget.SeekBarPlus
                     android:id="@+id/slider_haptic"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:valueFrom="0"
-                    android:valueTo="3"
-                    android:stepSize="1" />
-
-                <!-- Sensitivity -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/swipe_sensitivity_title"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
-                <TextView
-                    android:id="@+id/txt_sensitivity_val"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/swipe_sensitivity_summary"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?android:attr/textColorSecondary" />
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/slider_sensitivity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:valueFrom="10"
-                    android:valueTo="500"
-                    android:stepSize="10" />
-
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/haptic_intensity_summary"
+                    android:saveEnabled="false"
+                    app:centerBasedBar="false" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Advanced Gestures Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/advanced_gestures_title"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
-            android:textColor="?attr/colorPrimary" />
-
-        <!-- Advanced Card -->
-        <com.google.android.material.card.MaterialCardView
-            style="?attr/materialCardViewElevatedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="24dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="22dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="6dp">
 
-                <!-- Battery -->
-                <include layout="@layout/row_action" android:id="@+id/row_battery_single" />
-                <include layout="@layout/row_action" android:id="@+id/row_battery_double" />
-                <include layout="@layout/row_action" android:id="@+id/row_battery_long" />
+                <TextView style="@style/RowTitle" android:text="@string/swipe_sensitivity_title" />
+                <TextView android:id="@+id/txt_sensitivity_val" style="@style/RowValue" />
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" android:layout_marginVertical="8dp" />
-
-                <!-- Time -->
-                <include layout="@layout/row_action" android:id="@+id/row_time_single" />
-                <include layout="@layout/row_action" android:id="@+id/row_time_double" />
-                <include layout="@layout/row_action" android:id="@+id/row_time_long" />
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/colorOutlineVariant" android:layout_marginVertical="8dp" />
-
-                <!-- Status Bar -->
-                <include layout="@layout/row_action" android:id="@+id/row_status_single" />
-                <include layout="@layout/row_action" android:id="@+id/row_status_double" />
-                <include layout="@layout/row_action" android:id="@+id/row_status_long" />
-
+                <dev.oneuiproject.oneui.widget.SeekBarPlus
+                    android:id="@+id/slider_sensitivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/swipe_sensitivity_summary"
+                    android:saveEnabled="false"
+                    app:centerBasedBar="false" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
+        <TextView style="@style/SectionTitle" android:text="@string/battery_group" />
+        <LinearLayout style="@style/Group">
+            <include android:id="@+id/row_battery_single" layout="@layout/row_action" />
+            <include android:id="@+id/row_battery_double" layout="@layout/row_action" />
+            <include android:id="@+id/row_battery_long" layout="@layout/row_action" />
+        </LinearLayout>
+
+        <TextView style="@style/SectionTitle" android:text="@string/clock_group" />
+        <LinearLayout style="@style/Group">
+            <include android:id="@+id/row_time_single" layout="@layout/row_action" />
+            <include android:id="@+id/row_time_double" layout="@layout/row_action" />
+            <include android:id="@+id/row_time_long" layout="@layout/row_action" />
+        </LinearLayout>
+
+        <TextView style="@style/SectionTitle" android:text="@string/background_group" />
+        <LinearLayout style="@style/Group">
+            <include android:id="@+id/row_status_single" layout="@layout/row_action" />
+            <include android:id="@+id/row_status_double" layout="@layout/row_action" />
+            <include android:id="@+id/row_status_long" layout="@layout/row_action" />
+        </LinearLayout>
+
+        <TextView style="@style/SectionTitle" android:text="@string/general_header" />
+        <LinearLayout style="@style/Group">
+            <include android:id="@+id/row_language" layout="@layout/row_action" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

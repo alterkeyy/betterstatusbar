@@ -86,6 +86,8 @@ public final class Prefs {
         if (action.equals(ACTION_SYSTEM_DARK_MODE)) return context.getString(R.string.action_dark_mode);
         if (action.equals(ACTION_SYSTEM_POWER_SAVE)) return context.getString(R.string.action_power_save);
         if (action.equals(ACTION_SYSTEM_LOCK_SCREEN)) return context.getString(R.string.action_lock_screen);
+        if (action.equals(DEFAULT_ACTION_BATTERY_TAP)) return context.getString(R.string.action_battery);
+        if (action.equals(DEFAULT_ACTION_TIME_TAP)) return context.getString(R.string.action_alarms);
         return action;
     }
 

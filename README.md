@@ -1,10 +1,14 @@
-# betterstatusbar
+# BetterStatusBar
 
 **English** | [简体中文](./README.zh.md)
 
 An LSPosed module, originally forked from [StatusBarBrightnessGesture](https://github.com/mbatthew/StatusBarBrightnessGesture). It lets you swipe horizontally on the status bar to control screen brightness — works with the notification shade open or closed, and on the lockscreen.
 
-Version **2.1.121** uses **LibXposed API 102** (`io.github.libxposed:api:102.0.0`) and requires a framework providing API 102 or higher. Restart the scoped processes or reboot after updating; module hot reload is not enabled.
+## Version 2.2.0
+
+The app now uses [oneui-design](https://github.com/tribalfs/oneui-design) and SESL 8 with a custom One UI 9-style floating tab bar. Switch between Settings, Home and Logs without losing your scroll position. The home page reports whether the module is active in the app process. The settings page groups tap actions by battery icon, clock and empty space.
+
+This version requires **LibXposed API 102 or later**. Keep System UI in scope for gestures and the module app in scope for its activation status. Reboot after updating. Hot reload is disabled.
 
 ## New in v2.0.0 (LibXposed)
 
@@ -13,7 +17,7 @@ Version **2.1.121** uses **LibXposed API 102** (`io.github.libxposed:api:102.0.0
 - **System Toggles**: Toggle Dark Mode, Power Saving, or Lock Screen directly from the status bar.
 - **Haptic Feedback**: Subtle vibration feedback when adjusting brightness or triggering actions.
 - **Relative Brightness**: Option to adjust brightness relative to current levels instead of absolute positioning.
-- **Swipe Sensitivity**: Fine-tune the horizontal swipe distance required to change brightness.
+- **Swipe sensitivity** adjusts brightness gain in relative mode.
 - **Gesture Logging**: Built-in log viewer to debug gesture detection and preference updates.
 
 ## Requirements
@@ -24,7 +28,7 @@ Version **2.1.121** uses **LibXposed API 102** (`io.github.libxposed:api:102.0.0
 
 ## Installation
 
-1. Install the APK from the [Releases](https://github.com/alterkeyy/betterstatusbar/releases) page
+1. Install the APK from [GitHub Releases](https://github.com/alterkeyy/betterstatusbar/releases/latest) or the [LSPosed repository](https://modules.lsposed.org/module/dev.module.betterstatusbar/)
 2. Open LSPosed → Modules → enable **betterstatusbar**
 3. Ensure the scope includes **System UI**
 4. Reboot
@@ -54,7 +58,7 @@ Open the app to configure:
 - **Gestures**: Enable/disable brightness swipe and tap actions.
 - **Brightness Mode**: Choose between absolute (position-based) or relative (increment-based) adjustment.
 - **Haptics**: Adjust the intensity of vibration feedback (None to Strong).
-- **Sensitivity**: Adjust how far you need to swipe to trigger brightness changes.
+- **Sensitivity** controls the brightness change for a given swipe in relative mode.
 - **Custom Actions**: Map Single Tap, Double Tap, and Long Press for:
   - Battery Icon
   - Time/Clock
@@ -82,13 +86,20 @@ The API 102 migration still requires device validation with an API 102-compatibl
 
 ## Build checks and releases
 
+Use JDK 21, Android SDK Platform 37.1 and Build Tools 37.0.0. The app targets Android 16 and runs on Android 13 or later. For GitHub Packages, set `gpr.user` and `gpr.key` in the ignored `local.properties` file or export `GITHUB_ACTOR` and `GITHUB_PACKAGES_TOKEN` with package read access. Do not commit credentials.
+
+```sh
+python3 app/src/test/python/test_maintenance_contract.py
+./gradlew test lint :app:assembleDebug :app:assembleRelease
+```
+
 Releases use semantic versions in `MAJOR.MINOR.PATCH` form. Increase MAJOR for incompatible changes, MINOR for compatible features, and PATCH for compatible fixes. Update `appVersionName` in `gradle.properties` to the next version before creating its matching `vMAJOR.MINOR.PATCH` tag. Android `versionCode` remains an internal, monotonically increasing commit count; it is not part of the public version name.
 
 Every branch push and pull request to `main` runs tests, lint, and a debug build. Branch builds upload a SHA-named APK artifact. Each push to `main` also publishes a signed prerelease such as `2.1.122-main.42.1+abcdef0`; it does not become the latest stable release. A matching SemVer tag on a commit already in `main`, such as `v2.1.122`, publishes the stable Release APK and its SHA-256 checksum. Both release paths reject a missing or incompatible signing key and validate the package, version, and APK signature against existing version 2.1.121 installs.
 
 The repository Actions secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` contain the compatible signing key. Keep keystore files and passwords out of Git.
 
-Before the first tag after these changes, smoke-test the API 102 build on the target devices: saving settings, screen rotation, swiping in the shade, and brightness modes. The sensitivity slider adjusts brightness gain in relative mode only.
+Before publishing a new build, check navigation, rotation, settings persistence and log updates. Testing the actual brightness gestures requires System UI running with the module enabled on an API 102-compatible framework.
 
 ## Contributing
 
@@ -100,4 +111,4 @@ The creation of this project was made possible by the following outstanding open
 [mbatthew/StatusBarBrightnessGesture](https://github.com/mbatthew/StatusBarBrightnessGesture)
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/mbatthew/betterstatusbar/blob/cc585c53bd0278cc5114ed39ca640b52e12d057c/LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.

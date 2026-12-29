@@ -1,0 +1,14 @@
+<resources>
+    <color name="page_background">#000000</color>
+    <color name="page_fade">#A6000000</color>
+    <color name="page_clear">#00000000</color>
+    <color name="panel">#1D1D20</color>
+    <color name="main_text">#F7F7FA</color>
+    <color name="secondary_text">#B4B4BC</color>
+    <color name="divider">#27FFFFFF</color>
+    <color name="tab_glass">#DB27272B</color>
+    <color name="tab_selected">#48494F</color>
+    <color name="tab_edge">#36FFFFFF</color>
+    <color name="active">#73DBAD</color>
+    <color name="inactive">#FFB776</color>
+</resources>

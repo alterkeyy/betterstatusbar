@@ -1,7 +1,57 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base theme inheriting Material3 with dynamic colour support -->
-    <style name="Theme.betterstatusbar"
-        parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+    <style name="Theme.betterstatusbar" parent="OneUITheme">
+        <item name="android:windowBackground">@color/page_background</item>
+        <item name="android:colorBackground">@color/panel</item>
+    </style>
+
+    <style name="Page">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:clipToPadding">false</item>
+        <item name="android:paddingBottom">96dp</item>
+        <item name="android:paddingHorizontal">@dimen/page_margin</item>
+        <item name="android:scrollbars">none</item>
+    </style>
+
+    <style name="Group">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/panel</item>
+        <item name="android:divider">@drawable/row_divider</item>
+        <item name="android:showDividers">middle</item>
+        <item name="android:dividerPadding">22dp</item>
+    </style>
+
+    <style name="SectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingHorizontal">22dp</item>
+        <item name="android:paddingTop">22dp</item>
+        <item name="android:paddingBottom">9dp</item>
+        <item name="android:textColor">@color/secondary_text</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="RowTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/main_text</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="RowValue" parent="RowTitle">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="SwitchRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clickable">true</item>
+        <item name="showTopDivider">false</item>
+        <item name="separateSwitch">false</item>
     </style>
 </resources>

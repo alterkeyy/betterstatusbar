@@ -22,9 +22,10 @@
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.betterstatusbar">
 
+        <meta-data android:name="theming-meta" android:value="meta_998_sesl_app" />
+
         <activity
             android:name=".MainActivity"
-            android:label="@string/app_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -34,7 +35,6 @@
 
         <activity
             android:name=".SettingsActivity"
-            android:label="@string/app_name"
             android:exported="true" />
 
         <receiver

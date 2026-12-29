@@ -1,48 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">betterstatusbar</string>
+    <string name="app_name">BetterStatusBar</string>
     <string name="app_description">Swipe horizontally on the status bar to adjust screen brightness</string>
-    <string name="module_description">Adds a horizontal swipe gesture on the status bar to control screen brightness, mirroring crDroid\'s built-in implementation.</string>
 
     <!-- Language Selection -->
     <string name="general_header">General</string>
     <string name="language_title">Language</string>
-    <string name="language_system_default">System Default</string>
-    <string name="language_chinese">中文 (Chinese)</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_chinese">简体中文</string>
     <string name="language_english">English</string>
 
     <!-- Settings -->
     <string name="home_title">Home</string>
     <string name="settings_title">Settings</string>
-    <string name="core_gestures_title">Core Gestures</string>
-    <string name="enable_gesture_title">Enable gesture</string>
+    <string name="enable_gesture_title">Swipe to adjust brightness</string>
     <string name="enable_gesture_summary">Swipe left to dim, right to brighten</string>
     <string name="show_indicator_title">Show brightness indicator</string>
-    <string name="show_indicator_summary">Displays brightness % while swiping</string>
+    <string name="show_indicator_summary">Show the percentage while swiping</string>
     <string name="relative_adjustment_title">Relative adjustment</string>
-    <string name="relative_adjustment_summary">Adjust relative to current value</string>
+    <string name="relative_adjustment_summary">Start each swipe at the current brightness</string>
     <string name="feedback_sensitivity_title">Feedback &amp; Sensitivity</string>
     <string name="haptic_intensity_title">Haptic Intensity</string>
     <string name="haptic_intensity_summary">Tactile feedback strength</string>
     <string name="swipe_sensitivity_title">Relative Swipe Sensitivity</string>
     <string name="swipe_sensitivity_summary">Brightness change per swipe (relative mode only)</string>
-    <string name="advanced_gestures_title">Advanced Gestures</string>
     <string name="how_to_use_title">How to use</string>
-    <string name="how_to_use_content">• Swipe right on the status bar to increase brightness\n• Swipe left to decrease brightness\n• Works with notification shade open or closed\n• Works on the lockscreen\n• The % indicator matches system brightness\n• Configure tap actions above</string>
+    <string name="how_to_use_content">Swipe right on the status bar to brighten the screen or left to dim it. You can also swipe on the lock screen or with notifications open.\n\nIn Settings, assign taps and long presses to the clock, battery icon or empty space.</string>
 
     <!-- Actions -->
     <string name="action_none">None</string>
     <string name="action_dark_mode">Toggle Dark Mode</string>
     <string name="action_power_save">Toggle Power Saving</string>
     <string name="action_lock_screen">Lock Screen</string>
-    <string name="action_custom_intent">Custom Intent...</string>
-    <string name="select_action_title">Select Action for %s</string>
+    <string name="action_custom_intent">Custom Intent…</string>
+    <string name="select_action_title">Choose an action for %s</string>
     <string name="set_custom_intent_title">Set Custom Intent</string>
-    <string name="set_custom_intent_message">Format: intent:pkg/.Activity OR intent:action.NAME</string>
+    <string name="set_custom_intent_message">Enter intent:package/.Activity or intent:action.NAME</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="invalid_format">Invalid format!</string>
-    <string name="permission_missing">Permission missing!</string>
+    <string name="invalid_format">Enter a valid intent action or component</string>
+    <string name="permission_missing">Changes may reset after a reboot. Grant WRITE_SECURE_SETTINGS to keep them.</string>
 
     <!-- Action Labels -->
     <string name="battery_single_tap">Battery Single Tap</string>
@@ -60,37 +57,42 @@
     <string name="build_type_release">Release</string>
 
     <!-- Status & Stats -->
-    <string name="status_activated">Activated</string>
-    <string name="status_not_activated">Not Activated</string>
-    <string name="stat_gestures">Gestures</string>
+    <string name="status_activated">Module active</string>
+    <string name="status_not_activated">Module not detected</string>
+    <string name="stat_gestures">Brightness swipe</string>
     <string name="stat_haptics">Haptics</string>
     <string name="state_enabled">Enabled</string>
     <string name="state_disabled">Disabled</string>
-    
+
     <!-- Haptic Levels -->
     <string name="haptic_off">Off</string>
     <string name="haptic_subtle">Subtle</string>
     <string name="haptic_normal">Normal</string>
     <string name="haptic_strong">Strong</string>
-    
-    <!-- Info Rows -->
-    <string name="info_build_time">Build Time</string>
-    <string name="info_android_version">Android Version</string>
-    <string name="info_framework">Framework</string>
-    <string name="info_api_version">LibXposed API</string>
-    <string name="info_device_model">Device Model</string>
-    <string name="info_architecture">System Architecture</string>
-    <string name="info_not_detected">Not Detected</string>
-    
+
     <!-- Log Fragment -->
-    <string name="log_title">Activity Log</string>
-    <string name="log_enable">Enable Logging</string>
-    <string name="log_enable_desc">Record gesture events to a file</string>
-    <string name="log_recent_events">Recent Events</string>
+    <string name="log_title">Activity log</string>
+    <string name="log_enable">Record gestures</string>
+    <string name="log_enable_desc">Save gesture events on this device</string>
+    <string name="log_recent_events">Recent events</string>
     <string name="log_clear">Clear</string>
-    <string name="log_empty">No logs yet...</string>
-    
+    <string name="log_empty">No gestures recorded yet</string>
+
     <!-- Support -->
-    <string name="support_issues_title">Encountered issues?</string>
     <string name="support_github_feedback">Feedback on GitHub</string>
+    <string name="log_tab">Logs</string>
+    <string name="battery_group">Battery icon</string>
+    <string name="clock_group">Clock</string>
+    <string name="background_group">Empty status bar area</string>
+    <string name="action_battery">Battery usage</string>
+    <string name="action_alarms">Alarms</string>
+    <string name="tap_single">Single tap</string>
+    <string name="tap_double">Double tap</string>
+    <string name="tap_long">Long press</string>
+    <string name="inactive_hint">Enable BetterStatusBar in LSPosed, keep System UI and this app in scope, then restart your device.</string>
+    <string name="framework_version">%1$s %2$s · API %3$d</string>
+    <string name="version_info">Version %1$s · %2$s</string>
+    <string name="sensitivity_value">%1$d%%</string>
+    <string name="sensitivity_disabled">Turn on relative adjustment to change sensitivity</string>
+    <string name="no_browser">No browser available</string>
 </resources>

@@ -1,5 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Used as fallback launcher icon background if adaptive icon isn't supported -->
-    <color name="ic_launcher_background">#1A73E8</color>
+    <color name="page_background">#F2F2F5</color>
+    <color name="page_fade">#A6F2F2F5</color>
+    <color name="page_clear">#00F2F2F5</color>
+    <color name="panel">#FFFFFF</color>
+    <color name="main_text">#17171A</color>
+    <color name="secondary_text">#606168</color>
+    <color name="divider">#1A25262C</color>
+    <color name="tab_glass">#DCFDFDFF</color>
+    <color name="tab_selected">#E4E6EC</color>
+    <color name="tab_edge">#210E1428</color>
+    <color name="active">#167B51</color>
+    <color name="inactive">#AB510C</color>
 </resources>

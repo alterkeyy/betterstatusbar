@@ -4,34 +4,23 @@ plugins {
 
 android {
     namespace = "dev.module.betterstatusbar"
-    compileSdk = 36
+    compileSdk = 37
+    compileSdkMinor = 1
+    buildToolsVersion = "37.0.0"
+    androidResources.localeFilters += listOf("en", "zh", "zh-rCN")
+    testOptions.unitTests.isIncludeAndroidResources = true
     buildFeatures {
         buildConfig = true
     }
-    
-    val commitCount = try {
-        val count = Runtime.getRuntime().exec("git rev-list --count HEAD").let {
-            it.waitFor()
-            it.inputStream.bufferedReader().readText().trim().toInt()
-        }
-        val isDirty = Runtime.getRuntime().exec("git status --porcelain").let {
-            it.waitFor()
-            it.inputStream.bufferedReader().readText().trim().isNotEmpty()
-        }
-        if (isDirty) count + 1 else count
-    } catch (e: Exception) {
-        1
-    }
 
-    val versionSuffix = try {
-        val isDirty = Runtime.getRuntime().exec("git status --porcelain").let {
-            it.waitFor()
-            it.inputStream.bufferedReader().readText().trim().isNotEmpty()
-        }
-        if (isDirty) "-dirty" else ""
-    } catch (e: Exception) {
-        ""
-    }
+    fun git(vararg args: String): String = providers.exec {
+        commandLine("git", *args)
+    }.standardOutput.asText.get().trim()
+
+    val dirty = runCatching { git("status", "--porcelain").isNotEmpty() }.getOrDefault(false)
+    val commitCount = runCatching { git("rev-list", "--count", "HEAD").toInt() }.getOrDefault(1) +
+            if (dirty) 1 else 0
+    val versionSuffix = if (dirty) "-dirty" else ""
     val appVersionName = providers.gradleProperty("appVersionName").get()
 
     defaultConfig {
@@ -40,8 +29,6 @@ android {
         targetSdk = 36
         versionCode = commitCount
         versionName = "${appVersionName}${versionSuffix}"
-
-        resourceConfigurations += listOf("en", "zh-rCN")
     }
 
     signingConfigs {
@@ -55,10 +42,6 @@ android {
             }
         }
     }
-
-    // No native libraries, so splits are unnecessary.
-    // A single APK will work on all ABIs.
-
 
     buildTypes {
         release {
@@ -80,9 +63,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// SESL supplies these AndroidX and Material classes under their original package names.
+configurations.configureEach {
+    listOf("core", "core-ktx", "customview", "coordinatorlayout", "drawerlayout",
+        "viewpager2", "viewpager", "appcompat", "fragment", "fragment-ktx", "preference",
+        "recyclerview", "slidingpanelayout", "swiperefreshlayout").forEach {
+        exclude(group = "androidx.${it.removeSuffix("-ktx")}", module = it)
+    }
+    exclude(group = "com.google.android.material", module = "material")
+}
+
 dependencies {
     compileOnly(libs.libxposed.api)
-    implementation("com.google.android.material:material:1.12.0")
+    implementation(libs.oneui.design) {
+        // This module never uses the optional QR scanner.
+        exclude(group = "androidx.camera")
+        exclude(group = "com.google.android.gms")
+        exclude(group = "com.google.mlkit")
+        exclude(group = "com.google.zxing")
+    }
+    testImplementation(libs.robolectric)
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
 }

@@ -1,64 +1,58 @@
 package dev.module.betterstatusbar;
 
-import android.content.Context;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 public class HomeFragment extends Fragment {
-
-    private static final String GITHUB_URL = "https://github.com/alterkeyy/betterstatusbar";
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
-        SharedPreferences prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE);
-
-        setupStats(view, prefs);
-        setupVersionInfo(view);
-        setupSupportCard(view);
-
-        return view;
+    public HomeFragment() {
+        super(R.layout.fragment_home);
     }
 
-    private void setupStats(View view, SharedPreferences prefs) {
-        TextView statGestures = view.findViewById(R.id.stat_gestures);
-        TextView statHaptics = view.findViewById(R.id.stat_haptics);
-
-        boolean gesturesEnabled = prefs.getInt(Prefs.KEY_GESTURE_ENABLED, Prefs.DEFAULT_GESTURE_ENABLED) == 1;
-        statGestures.setText(gesturesEnabled ? getString(R.string.state_enabled) : getString(R.string.state_disabled));
-
-        int hapticVal = prefs.getInt(Prefs.KEY_HAPTIC_INTENSITY, Prefs.DEFAULT_HAPTIC_INTENSITY);
-        int hapticLabelRes = R.string.haptic_normal;
-        if (hapticVal == 0) hapticLabelRes = R.string.haptic_off;
-        else if (hapticVal == 1) hapticLabelRes = R.string.haptic_subtle;
-        else if (hapticVal == 3) hapticLabelRes = R.string.haptic_strong;
-        statHaptics.setText(getString(hapticLabelRes));
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        TextView version = view.findViewById(R.id.status_subtitle);
+        version.setText(getString(R.string.version_info, BuildConfig.VERSION_NAME,
+                getString(BuildConfig.DEBUG ? R.string.build_type_debug : R.string.build_type_release)));
+        view.findViewById(R.id.btn_github).setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/alterkeyy/betterstatusbar/issues")));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(requireContext(), R.string.no_browser, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
-    private void setupVersionInfo(View view) {
-        TextView statusSubtitle = view.findViewById(R.id.status_subtitle);
-        String buildType = BuildConfig.DEBUG ? getString(R.string.build_type_debug) : getString(R.string.build_type_release);
-        statusSubtitle.setText("v" + BuildConfig.VERSION_NAME + "-" + buildType.toLowerCase());
-    }
+    @Override public void onResume() {
+        super.onResume();
+        View view = requireView();
+        SharedPreferences prefs = new ModulePreferences(requireContext()).values;
+        TextView gestures = view.findViewById(R.id.stat_gestures);
+        TextView haptics = view.findViewById(R.id.stat_haptics);
+        gestures.setText(prefs.getInt(Prefs.KEY_GESTURE_ENABLED, Prefs.DEFAULT_GESTURE_ENABLED) == 1
+                ? R.string.state_enabled : R.string.state_disabled);
+        haptics.setText(ModulePreferences.hapticLabel(
+                prefs.getInt(Prefs.KEY_HAPTIC_INTENSITY, Prefs.DEFAULT_HAPTIC_INTENSITY)));
 
-    private void setupSupportCard(View view) {
-        view.findViewById(R.id.btn_github).setOnClickListener(v -> openUrl(GITHUB_URL));
-    }
-
-    private void openUrl(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
-        } catch (Exception ignored) {}
+        boolean active = ModuleStatusChecker.isModuleActive();
+        ImageView icon = view.findViewById(R.id.status_icon);
+        TextView title = view.findViewById(R.id.status_title);
+        TextView detail = view.findViewById(R.id.status_detail);
+        icon.setImageResource(active ? R.drawable.ic_check_circle : R.drawable.ic_info);
+        icon.setColorFilter(requireContext().getColor(active ? R.color.active : R.color.inactive));
+        title.setText(active ? R.string.status_activated : R.string.status_not_activated);
+        detail.setText(active ? getString(R.string.framework_version,
+                ModuleStatusChecker.getModuleFramework(), ModuleStatusChecker.getModuleFrameworkVersion(),
+                ModuleStatusChecker.getModuleApiVersion()) : getString(R.string.inactive_hint));
     }
 }

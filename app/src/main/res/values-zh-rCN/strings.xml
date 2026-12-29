@@ -1,48 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">betterstatusbar</string>
+    <string name="app_name">BetterStatusBar</string>
     <string name="app_description">在状态栏水平滑动调节屏幕亮度</string>
-    <string name="module_description">在状态栏增加水平滑动动作以控制屏幕亮度，镜像自 crDroid 的内置实现。</string>
 
     <!-- Language Selection -->
     <string name="general_header">常规</string>
     <string name="language_title">语言</string>
-    <string name="language_system_default">系统默认</string>
-    <string name="language_chinese">中文</string>
-    <string name="language_english">英文</string>
+    <string name="language_system_default">跟随系统</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
 
     <!-- Settings -->
     <string name="home_title">主页</string>
     <string name="settings_title">设置</string>
-    <string name="core_gestures_title">核心手势</string>
-    <string name="enable_gesture_title">启用手势</string>
+    <string name="enable_gesture_title">滑动调节亮度</string>
     <string name="enable_gesture_summary">向左滑动调暗，向右滑动调亮</string>
     <string name="show_indicator_title">显示亮度指示器</string>
     <string name="show_indicator_summary">滑动时显示亮度百分比</string>
     <string name="relative_adjustment_title">相对调节</string>
-    <string name="relative_adjustment_summary">相对于当前值进行调节</string>
+    <string name="relative_adjustment_summary">从当前亮度开始调节</string>
     <string name="feedback_sensitivity_title">反馈与灵敏度</string>
     <string name="haptic_intensity_title">触感强度</string>
     <string name="haptic_intensity_summary">触感反馈强度</string>
     <string name="swipe_sensitivity_title">相对亮度滑动灵敏度</string>
     <string name="swipe_sensitivity_summary">相对模式下的亮度变化幅度</string>
-    <string name="advanced_gestures_title">高级手势</string>
     <string name="how_to_use_title">如何使用</string>
-    <string name="how_to_use_content">• 在状态栏向右滑动增加亮度\n• 在状态栏向左滑动降低亮度\n• 支持通知栏展开或收起状态\n• 支持在锁屏界面使用\n• 百分比指示器与系统亮度一致\n• 在上方配置点击动作</string>
+    <string name="how_to_use_content">在状态栏向右滑动调亮屏幕，向左滑动调暗。锁屏或展开通知栏时也能使用。\n\n在设置中，可以为时钟、电池图标和状态栏空白处分别设置单击、双击和长按操作。</string>
 
     <!-- Actions -->
     <string name="action_none">无</string>
     <string name="action_dark_mode">切换深色模式</string>
     <string name="action_power_save">切换省电模式</string>
     <string name="action_lock_screen">锁定屏幕</string>
-    <string name="action_custom_intent">自定义 Intent...</string>
-    <string name="select_action_title">选择 %s 的动作</string>
+    <string name="action_custom_intent">自定义 Intent…</string>
+    <string name="select_action_title">选择%s操作</string>
     <string name="set_custom_intent_title">设置自定义 Intent</string>
-    <string name="set_custom_intent_message">格式: intent:pkg/.Activity 或 intent:action.NAME</string>
+    <string name="set_custom_intent_message">输入 intent:包名/.Activity 或 intent:动作名</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
-    <string name="invalid_format">格式无效！</string>
-    <string name="permission_missing">缺少权限！</string>
+    <string name="invalid_format">请输入有效的 Intent 动作或组件名</string>
+    <string name="permission_missing">缺少写入安全设置的权限，重启后可能需要重新设置。</string>
 
     <!-- Action Labels -->
     <string name="battery_single_tap">电池图标单击</string>
@@ -60,37 +57,42 @@
     <string name="build_type_release">发布版</string>
 
     <!-- Status & Stats -->
-    <string name="status_activated">已激活</string>
-    <string name="status_not_activated">未激活</string>
-    <string name="stat_gestures">手势</string>
-    <string name="stat_haptics">振动</string>
+    <string name="status_activated">模块已激活</string>
+    <string name="status_not_activated">未检测到模块</string>
+    <string name="stat_gestures">亮度手势</string>
+    <string name="stat_haptics">触感反馈</string>
     <string name="state_enabled">已启用</string>
     <string name="state_disabled">已禁用</string>
-    
+
     <!-- Haptic Levels -->
     <string name="haptic_off">关闭</string>
     <string name="haptic_subtle">轻微</string>
     <string name="haptic_normal">正常</string>
     <string name="haptic_strong">强烈</string>
-    
-    <!-- Info Rows -->
-    <string name="info_build_time">构建时间</string>
-    <string name="info_android_version">安卓版本</string>
-    <string name="info_framework">框架</string>
-    <string name="info_api_version">LibXposed API</string>
-    <string name="info_device_model">设备型号</string>
-    <string name="info_architecture">系统架构</string>
-    <string name="info_not_detected">未检测到</string>
-    
+
     <!-- Log Fragment -->
     <string name="log_title">活动日志</string>
-    <string name="log_enable">启用日志</string>
-    <string name="log_enable_desc">记录手势事件到文件</string>
+    <string name="log_enable">记录手势</string>
+    <string name="log_enable_desc">将手势事件保存在本机</string>
     <string name="log_recent_events">最近事件</string>
     <string name="log_clear">清除</string>
-    <string name="log_empty">暂无日志...</string>
-    
+    <string name="log_empty">还没有手势记录</string>
+
     <!-- Support -->
-    <string name="support_issues_title">遇到问题？</string>
     <string name="support_github_feedback">GitHub 反馈</string>
+    <string name="log_tab">日志</string>
+    <string name="battery_group">电池图标</string>
+    <string name="clock_group">时钟</string>
+    <string name="background_group">状态栏空白处</string>
+    <string name="action_battery">电池用量</string>
+    <string name="action_alarms">闹钟</string>
+    <string name="tap_single">单击</string>
+    <string name="tap_double">双击</string>
+    <string name="tap_long">长按</string>
+    <string name="inactive_hint">请在 LSPosed 中启用模块，勾选系统界面和本应用后重启设备。</string>
+    <string name="framework_version">%1$s %2$s · API %3$d</string>
+    <string name="version_info">版本 %1$s · %2$s</string>
+    <string name="sensitivity_value">%1$d%%</string>
+    <string name="sensitivity_disabled">开启相对调节后可设置灵敏度</string>
+    <string name="no_browser">未找到可用的浏览器</string>
 </resources>

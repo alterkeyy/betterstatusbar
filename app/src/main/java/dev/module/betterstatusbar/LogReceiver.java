@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 
 public class LogReceiver extends BroadcastReceiver {
+    static final String LOG_UPDATED = "dev.module.betterstatusbar.LOG_UPDATED";
+
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
@@ -12,6 +14,7 @@ public class LogReceiver extends BroadcastReceiver {
             String msg = intent.getStringExtra(Prefs.EXTRA_LOG_MESSAGE);
             if (msg != null) {
                 GestureLogger.log(context, msg);
+                context.sendBroadcast(new Intent(LOG_UPDATED).setPackage(context.getPackageName()));
             }
         } else if (Prefs.ACTION_MODULE_STATUS.equals(action)) {
             context.getSharedPreferences(Prefs.LOCAL_PREFS_NAME, Context.MODE_PRIVATE)

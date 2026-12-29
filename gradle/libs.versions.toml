@@ -1,11 +1,13 @@
 [versions]
-agp = "9.1.0"
+agp = "9.5.3"
 junit = "4.13.2"
 mockito = "5.11.0"
 # LibXposed API — Modern Xposed API
 libxposed-api = "102.0.0"
 
 [libraries]
+oneui-design = { module = "io.github.tribalfs:oneui-design", version = "0.9.20+oneui8" }
+robolectric = { module = "org.robolectric:robolectric", version = "4.14.1" }
 # LibXposed API (compileOnly — provided by LSPosed at runtime)
 libxposed-api = { group = "io.github.libxposed", name = "api", version.ref = "libxposed-api" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

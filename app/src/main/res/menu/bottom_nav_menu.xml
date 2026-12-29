@@ -11,5 +11,5 @@
     <item
         android:id="@+id/navigation_log"
         android:icon="@drawable/ic_log"
-        android:title="@string/log_title" />
+        android:title="@string/log_tab" />
 </menu>

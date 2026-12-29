@@ -10,13 +10,10 @@
 # Keep ModuleStatusChecker as it is hooked by the module and called by the app.
 -keep class dev.module.betterstatusbar.ModuleStatusChecker { *; }
 
-# Keep classes referenced in AndroidManifest.xml
--keep public class * extends android.app.Activity
--keep public class * extends android.app.Application
--keep public class * extends android.app.Service
--keep public class * extends android.content.BroadcastReceiver
--keep public class * extends android.content.ContentProvider
--keep public class * extends androidx.fragment.app.Fragment
+# AAPT keeps manifest components. Only our pages need constructor lookup on restore.
+-keep public class dev.module.betterstatusbar.* extends androidx.fragment.app.Fragment {
+    public <init>();
+}
 
 # LibXposed API is compileOnly and supplied by the framework at runtime.
 # Its API-version annotations are not needed in the APK.

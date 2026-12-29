@@ -13,7 +13,7 @@ import java.util.Locale;
 public class GestureLogger {
     private static final String TAG = "GestureLogger";
     private static final String LOG_FILE_NAME = "gestures.log";
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.getDefault());
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.ROOT);
 
     public static synchronized void log(Context context, String message) {
         String timestamp = DATE_FORMAT.format(new Date());
@@ -31,8 +31,7 @@ public class GestureLogger {
         File logFile = new File(context.getFilesDir(), LOG_FILE_NAME);
         if (!logFile.exists()) return "";
 
-        try {
-            java.util.Scanner s = new java.util.Scanner(logFile).useDelimiter("\\A");
+        try (java.util.Scanner s = new java.util.Scanner(logFile).useDelimiter("\\A")) {
             return s.hasNext() ? s.next() : "";
         } catch (IOException e) {
             Log.e(TAG, "Failed to read log file", e);
